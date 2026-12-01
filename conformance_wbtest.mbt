@@ -1,10 +1,9 @@
 ///|
 /// Helper: convert hex string to Bytes
 fn hex_to_bytes(hex : String) -> Bytes {
-  let view = hex.view()
   let arr : Array[Byte] = []
   let chars : Array[Char] = []
-  for c in view {
+  for c in hex {
     chars.push(c)
   }
   for i = 0; i < chars.length(); i = i + 2 {
@@ -16,7 +15,7 @@ fn hex_to_bytes(hex : String) -> Bytes {
 }
 
 ///|
-fn hex_char(c : Char) -> Int {
+fn hex_char(c : Char) -> Int32 {
   if c >= '0' && c <= '9' {
     c.to_int() - '0'.to_int()
   } else if c >= 'a' && c <= 'f' {

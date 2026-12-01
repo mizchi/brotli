@@ -1,5 +1,5 @@
 ///|
-fn decode_window_bits(br : BitReader) -> Int {
+fn decode_window_bits(br : BitReader) -> Int32 {
   if br.read_bits(1) == 0 {
     return 16
   }
@@ -15,7 +15,7 @@ fn decode_window_bits(br : BitReader) -> Int {
 }
 
 ///|
-fn decode_var_len_uint8(br : BitReader) -> Int {
+fn decode_var_len_uint8(br : BitReader) -> Int32 {
   if br.read_bits(1) != 0 {
     let nbits = br.read_bits(3)
     if nbits == 0 {
@@ -71,9 +71,9 @@ fn decode_meta_block_length(
 ///|
 fn read_symbol(
   table : FixedArray[HuffmanCode],
-  index : Int,
+  index : Int32,
   br : BitReader,
-) -> Int {
+) -> Int32 {
   br.fill_bit_window()
   let mut idx = index + (ushr(br.val, br.bit_pos) & huffman_table_mask)
   let nbits = table[idx].bits - huffman_table_bits
@@ -88,9 +88,9 @@ fn read_symbol(
 
 ///|
 fn read_huffman_code_lengths(
-  code_length_code_lengths : FixedArray[Int],
-  num_symbols : Int,
-  code_lengths : FixedArray[Int],
+  code_length_code_lengths : FixedArray[Int32],
+  num_symbols : Int32,
+  code_lengths : FixedArray[Int32],
   br : BitReader,
 ) -> Unit raise BrotliError {
   let mut symbol = 0
@@ -160,18 +160,18 @@ fn read_huffman_code_lengths(
 
 ///|
 fn read_huffman_code(
-  alphabet_size : Int,
+  alphabet_size : Int32,
   tables : FixedArray[HuffmanCode],
-  table : Int,
+  table : Int32,
   br : BitReader,
-) -> Int raise BrotliError {
+) -> Int32 raise BrotliError {
   br.read_more_input()
   let simple_code_or_skip = br.read_bits(2)
-  let code_lengths : FixedArray[Int] = FixedArray::make(alphabet_size, 0)
+  let code_lengths : FixedArray[Int32] = FixedArray::make(alphabet_size, 0)
   if simple_code_or_skip == 1 {
     let mut max_bits_counter = alphabet_size - 1
     let mut max_bits = 0
-    let symbols : FixedArray[Int] = FixedArray::make(4, 0)
+    let symbols : FixedArray[Int32] = FixedArray::make(4, 0)
     let num_symbols = br.read_bits(2) + 1
     while max_bits_counter != 0 {
       max_bits_counter = max_bits_counter >> 1
@@ -210,28 +210,28 @@ fn read_huffman_code(
       }
     }
   } else {
-    let code_length_code_lengths : FixedArray[Int] = FixedArray::make(
+    let code_length_code_lengths : FixedArray[Int32] = FixedArray::make(
       code_length_codes, 0,
     )
     let mut space = 32
     let mut num_codes = 0
     let huff : FixedArray[HuffmanCode] = [
-      { bits: 2, value: 0 },
-      { bits: 2, value: 4 },
-      { bits: 2, value: 3 },
-      { bits: 3, value: 2 },
-      { bits: 2, value: 0 },
-      { bits: 2, value: 4 },
-      { bits: 2, value: 3 },
-      { bits: 4, value: 1 },
-      { bits: 2, value: 0 },
-      { bits: 2, value: 4 },
-      { bits: 2, value: 3 },
-      { bits: 3, value: 2 },
-      { bits: 2, value: 0 },
-      { bits: 2, value: 4 },
-      { bits: 2, value: 3 },
-      { bits: 4, value: 5 },
+      { bits: 2, value: 0, },
+      { bits: 2, value: 4, },
+      { bits: 2, value: 3, },
+      { bits: 3, value: 2, },
+      { bits: 2, value: 0, },
+      { bits: 2, value: 4, },
+      { bits: 2, value: 3, },
+      { bits: 4, value: 1, },
+      { bits: 2, value: 0, },
+      { bits: 2, value: 4, },
+      { bits: 2, value: 3, },
+      { bits: 3, value: 2, },
+      { bits: 2, value: 0, },
+      { bits: 2, value: 4, },
+      { bits: 2, value: 3, },
+      { bits: 4, value: 5, },
     ]
     for i = simple_code_or_skip; i < code_length_codes && space > 0; i = i + 1 {
       let code_len_idx = kCodeLengthCodeOrder[i]
@@ -264,9 +264,9 @@ fn read_huffman_code(
 ///|
 fn read_block_length(
   table : FixedArray[HuffmanCode],
-  index : Int,
+  index : Int32,
   br : BitReader,
-) -> Int {
+) -> Int32 {
   let code = read_symbol(table, index, br)
   let nbits = kBlockLengthPrefixCode[code].nbits
   kBlockLengthPrefixCode[code].offset + br.read_bits(nbits)
@@ -274,10 +274,10 @@ fn read_block_length(
 
 ///|
 fn translate_short_codes(
-  code : Int,
-  ringbuffer : FixedArray[Int],
-  index : Int,
-) -> Int {
+  code : Int32,
+  ringbuffer : FixedArray[Int32],
+  index : Int32,
+) -> Int32 {
   if code < num_distance_short_codes {
     let idx = (index + kDistanceShortCodeIndexOffset[code]) & 3
     ringbuffer[idx] + kDistanceShortCodeValueOffset[code]
@@ -287,7 +287,7 @@ fn translate_short_codes(
 }
 
 ///|
-fn move_to_front(v : FixedArray[Int], index : Int) -> Unit {
+fn move_to_front(v : FixedArray[Int32], index : Int32) -> Unit {
   let value = v[index]
   for i = index; i > 0; i = i - 1 {
     v[i] = v[i - 1]
@@ -296,8 +296,11 @@ fn move_to_front(v : FixedArray[Int], index : Int) -> Unit {
 }
 
 ///|
-fn inverse_move_to_front_transform(v : FixedArray[Int], v_len : Int) -> Unit {
-  let mtf : FixedArray[Int] = FixedArray::make(256, 0)
+fn inverse_move_to_front_transform(
+  v : FixedArray[Int32],
+  v_len : Int32,
+) -> Unit {
+  let mtf : FixedArray[Int32] = FixedArray::make(256, 0)
   for i in 0..<256 {
     mtf[i] = i
   }
@@ -312,16 +315,16 @@ fn inverse_move_to_front_transform(v : FixedArray[Int], v_len : Int) -> Unit {
 
 ///|
 priv struct HuffmanTreeGroup {
-  alphabet_size : Int
-  num_htrees : Int
+  alphabet_size : Int32
+  num_htrees : Int32
   codes : FixedArray[HuffmanCode]
-  htrees : FixedArray[Int]
+  htrees : FixedArray[Int32]
 }
 
 ///|
 fn HuffmanTreeGroup::new(
-  alphabet_size : Int,
-  num_htrees : Int,
+  alphabet_size : Int32,
+  num_htrees : Int32,
 ) -> HuffmanTreeGroup {
   let max_table_idx = ushr(alphabet_size + 31, 5)
   let max_table = if max_table_idx < kMaxHuffmanTableSize.length() {
@@ -333,7 +336,7 @@ fn HuffmanTreeGroup::new(
   {
     alphabet_size,
     num_htrees,
-    codes: FixedArray::make(codes_size, { bits: 0, value: 0 }),
+    codes: FixedArray::make(codes_size, { bits: 0, value: 0, }),
     htrees: FixedArray::make(num_htrees, 0),
   }
 }
@@ -354,12 +357,12 @@ fn HuffmanTreeGroup::decode(
 
 ///|
 fn decode_context_map(
-  context_map_size : Int,
+  context_map_size : Int32,
   br : BitReader,
-) -> (Int, FixedArray[Int]) raise BrotliError {
+) -> (Int32, FixedArray[Int32]) raise BrotliError {
   br.read_more_input()
   let num_htrees = decode_var_len_uint8(br) + 1
-  let context_map : FixedArray[Int] = FixedArray::make(context_map_size, 0)
+  let context_map : FixedArray[Int32] = FixedArray::make(context_map_size, 0)
   if num_htrees <= 1 {
     return (num_htrees, context_map)
   }
@@ -370,7 +373,7 @@ fn decode_context_map(
   }
   let table : FixedArray[HuffmanCode] = FixedArray::make(
     huffman_max_table_size,
-    { bits: 0, value: 0 },
+    { bits: 0, value: 0, },
   )
   let _ = read_huffman_code(num_htrees + max_run_length_prefix, table, 0, br)
   let mut i = 0
@@ -405,12 +408,12 @@ fn decode_context_map(
 
 ///|
 fn decode_block_type(
-  max_block_type : Int,
+  max_block_type : Int32,
   trees : FixedArray[HuffmanCode],
-  tree_type : Int,
-  block_types : FixedArray[Int],
-  ringbuffers : FixedArray[Int],
-  indexes : FixedArray[Int],
+  tree_type : Int32,
+  block_types : FixedArray[Int32],
+  ringbuffers : FixedArray[Int32],
+  indexes : FixedArray[Int32],
   br : BitReader,
 ) -> Unit {
   let ringbuffer = tree_type * 2
@@ -434,12 +437,12 @@ fn decode_block_type(
 
 ///|
 fn copy_uncompressed_block_to_output(
-  output : FixedArray[Int],
-  output_pos : Ref[Int],
-  len : Int,
-  pos : Int,
-  ringbuffer : FixedArray[Int],
-  ringbuffer_mask : Int,
+  output : FixedArray[Int32],
+  output_pos : Ref[Int32],
+  len : Int32,
+  pos : Int32,
+  ringbuffer : FixedArray[Int32],
+  ringbuffer_mask : Int32,
   br : BitReader,
 ) -> Unit raise BrotliError {
   let rb_size = ringbuffer_mask + 1
@@ -527,34 +530,34 @@ fn brotli_decompress_internal(br : BitReader) -> Bytes raise BrotliError {
   let ringbuffer_size = 1 << window_bits
   let ringbuffer_mask = ringbuffer_size - 1
   let k_ring_buffer_write_ahead_slack = 128 + brotli_read_size
-  let ringbuffer : FixedArray[Int] = FixedArray::make(
+  let ringbuffer : FixedArray[Int32] = FixedArray::make(
     ringbuffer_size +
     k_ring_buffer_write_ahead_slack +
     max_dictionary_word_length,
     0,
   )
   let ringbuffer_end = ringbuffer_size
-  let dist_rb : FixedArray[Int] = [16, 15, 11, 4]
+  let dist_rb : FixedArray[Int32] = [16, 15, 11, 4]
   let mut dist_rb_idx = 0
   let mut prev_byte1 = 0
   let mut prev_byte2 = 0
   let block_type_trees : FixedArray[HuffmanCode] = FixedArray::make(
     3 * huffman_max_table_size,
-    { bits: 0, value: 0 },
+    { bits: 0, value: 0, },
   )
   let block_len_trees : FixedArray[HuffmanCode] = FixedArray::make(
     3 * huffman_max_table_size,
-    { bits: 0, value: 0 },
+    { bits: 0, value: 0, },
   )
   let mut output_size = 4096
-  let mut output : FixedArray[Int] = FixedArray::make(output_size, 0)
-  let output_pos : Ref[Int] = Ref(0)
+  let mut output : FixedArray[Int32] = FixedArray::make(output_size, 0)
+  let output_pos : Ref[Int32] = Ref(0)
   while !input_end {
-    let block_length : FixedArray[Int] = [1 << 28, 1 << 28, 1 << 28]
-    let block_type : FixedArray[Int] = [0, 0, 0]
-    let num_block_types : FixedArray[Int] = [1, 1, 1]
-    let block_type_rb : FixedArray[Int] = [0, 1, 0, 1, 0, 1]
-    let block_type_rb_index : FixedArray[Int] = [0, 0, 0]
+    let block_length : FixedArray[Int32] = [1 << 28, 1 << 28, 1 << 28]
+    let block_type : FixedArray[Int32] = [0, 0, 0]
+    let num_block_types : FixedArray[Int32] = [1, 1, 1]
+    let block_type_rb : FixedArray[Int32] = [0, 1, 0, 1, 0, 1]
+    let block_type_rb_index : FixedArray[Int32] = [0, 0, 0]
     br.read_more_input()
     let meta = decode_meta_block_length(br)
     let mut meta_block_remaining_len = meta.meta_block_length
@@ -565,7 +568,7 @@ fn brotli_decompress_internal(br : BitReader) -> Bytes raise BrotliError {
       } else {
         output_size * 2
       }
-      let tmp : FixedArray[Int] = FixedArray::make(new_size, 0)
+      let tmp : FixedArray[Int32] = FixedArray::make(new_size, 0)
       for x in 0..<output_pos.val {
         tmp[x] = output[x]
       }
@@ -627,7 +630,7 @@ fn brotli_decompress_internal(br : BitReader) -> Bytes raise BrotliError {
     let distance_postfix_mask = (1 << distance_postfix_bits) - 1
     let num_distance_codes = num_direct_distance_codes +
       (48 << distance_postfix_bits)
-    let context_modes : FixedArray[Int] = FixedArray::make(
+    let context_modes : FixedArray[Int32] = FixedArray::make(
       num_block_types[0],
       0,
     )

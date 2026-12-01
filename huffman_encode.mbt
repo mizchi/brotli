@@ -2,11 +2,11 @@
 /// Build code lengths from frequency data.
 /// Returns an array of code lengths (0 means symbol not used).
 fn build_code_lengths(
-  freq : FixedArray[Int],
-  n : Int,
-  max_depth : Int,
-) -> FixedArray[Int] {
-  let depths : FixedArray[Int] = FixedArray::make(n, 0)
+  freq : FixedArray[Int32],
+  n : Int32,
+  max_depth : Int32,
+) -> FixedArray[Int32] {
+  let depths : FixedArray[Int32] = FixedArray::make(n, 0)
   // Count non-zero symbols
   let mut num_symbols = 0
   let mut first_symbol = 0
@@ -56,8 +56,8 @@ fn build_code_lengths(
 }
 
 ///|
-fn collect_nonzero_symbols(freq : FixedArray[Int], n : Int) -> Array[Int] {
-  let syms : Array[Int] = []
+fn collect_nonzero_symbols(freq : FixedArray[Int32], n : Int32) -> Array[Int32] {
+  let syms : Array[Int32] = []
   for i in 0..<n {
     if freq[i] > 0 {
       syms.push(i)
@@ -69,13 +69,13 @@ fn collect_nonzero_symbols(freq : FixedArray[Int], n : Int) -> Array[Int] {
 ///|
 /// Build Huffman code lengths using parent-pointer tree construction.
 fn build_huffman_tree_depths(
-  freq : FixedArray[Int],
-  depths : FixedArray[Int],
-  n : Int,
-  max_depth : Int,
+  freq : FixedArray[Int32],
+  depths : FixedArray[Int32],
+  n : Int32,
+  max_depth : Int32,
 ) -> Unit {
-  let sym_indices : Array[Int] = []
-  let sym_freqs : Array[Int] = []
+  let sym_indices : Array[Int32] = []
+  let sym_freqs : Array[Int32] = []
   for i in 0..<n {
     if freq[i] > 0 {
       sym_indices.push(i)
@@ -90,7 +90,7 @@ fn build_huffman_tree_depths(
     return
   }
   // Sort by frequency ascending, then by symbol index
-  let sorted : FixedArray[Int] = FixedArray::make(num, 0)
+  let sorted : FixedArray[Int32] = FixedArray::make(num, 0)
   for i in 0..<num {
     sorted[i] = i
   }
@@ -112,8 +112,8 @@ fn build_huffman_tree_depths(
     sorted[j + 1] = key
   }
   // Nodes 0..num-1 are leaves (sorted order), num..2*num-2 are internal
-  let weights : FixedArray[Int] = FixedArray::make(2 * num - 1, 0)
-  let parent : FixedArray[Int] = FixedArray::make(2 * num - 1, -1)
+  let weights : FixedArray[Int32] = FixedArray::make(2 * num - 1, 0)
+  let parent : FixedArray[Int32] = FixedArray::make(2 * num - 1, -1)
   for i in 0..<num {
     weights[i] = sym_freqs[sorted[i]]
   }
@@ -121,7 +121,7 @@ fn build_huffman_tree_depths(
   let mut q1_idx = 0
   let mut q2_idx = num // read pointer into internal nodes
   let mut next_internal = num // write pointer for new internal nodes
-  fn pop_min() -> Int {
+  fn pop_min() -> Int32 {
     let use_q1 = q1_idx < num &&
       (q2_idx >= next_internal || weights[q1_idx] <= weights[q2_idx])
     if use_q1 {
@@ -162,14 +162,14 @@ fn build_huffman_tree_depths(
 /// Ensure code lengths satisfy Kraft inequality: sum(2^-depth) == 1.
 /// Uses depth histogram to find candidates in O(max_depth) instead of O(n).
 fn fix_kraft_inequality(
-  depths : FixedArray[Int],
-  n : Int,
-  max_depth : Int,
+  depths : FixedArray[Int32],
+  n : Int32,
+  max_depth : Int32,
 ) -> Unit {
   let mut kraft_sum = 0
   let target = 1 << max_depth
   // Build histogram of depths and track one symbol per depth level
-  let depth_count : FixedArray[Int] = FixedArray::make(max_depth + 1, 0)
+  let depth_count : FixedArray[Int32] = FixedArray::make(max_depth + 1, 0)
   for i in 0..<n {
     if depths[i] > 0 {
       kraft_sum += 1 << (max_depth - depths[i])
@@ -229,18 +229,18 @@ fn fix_kraft_inequality(
 
 ///|
 /// Generate canonical Huffman codes from code lengths.
-fn canonical_codes(depths : FixedArray[Int], n : Int) -> FixedArray[Int] {
-  let codes : FixedArray[Int] = FixedArray::make(n, 0)
+fn canonical_codes(depths : FixedArray[Int32], n : Int32) -> FixedArray[Int32] {
+  let codes : FixedArray[Int32] = FixedArray::make(n, 0)
   let max_depth = 15
   // Count codes of each length (bl_count[0] = 0 always)
-  let bl_count : FixedArray[Int] = FixedArray::make(max_depth + 1, 0)
+  let bl_count : FixedArray[Int32] = FixedArray::make(max_depth + 1, 0)
   for i in 0..<n {
     if depths[i] > 0 {
       bl_count[depths[i]] += 1
     }
   }
   // Compute starting code for each length
-  let next_code : FixedArray[Int] = FixedArray::make(max_depth + 1, 0)
+  let next_code : FixedArray[Int32] = FixedArray::make(max_depth + 1, 0)
   let mut code = 0
   bl_count[0] = 0
   for bits in 1..<=max_depth {
@@ -260,7 +260,7 @@ fn canonical_codes(depths : FixedArray[Int], n : Int) -> FixedArray[Int] {
 
 ///|
 /// Byte-level bit reversal lookup table.
-let kReverseByte : FixedArray[Int] = [
+let kReverseByte : FixedArray[Int32] = [
   0x00, 0x80, 0x40, 0xC0, 0x20, 0xA0, 0x60, 0xE0, 0x10, 0x90, 0x50, 0xD0, 0x30, 0xB0,
   0x70, 0xF0, 0x08, 0x88, 0x48, 0xC8, 0x28, 0xA8, 0x68, 0xE8, 0x18, 0x98, 0x58, 0xD8,
   0x38, 0xB8, 0x78, 0xF8, 0x04, 0x84, 0x44, 0xC4, 0x24, 0xA4, 0x64, 0xE4, 0x14, 0x94,
@@ -283,7 +283,7 @@ let kReverseByte : FixedArray[Int] = [
 ]
 
 ///|
-fn reverse_bits(value : Int, nbits : Int) -> Int {
+fn reverse_bits(value : Int32, nbits : Int32) -> Int32 {
   // Use byte lookup table: reverse full 16 bits, then shift right
   let lo = kReverseByte[value & 0xFF]
   let hi = kReverseByte[(value >> 8) & 0xFF]
@@ -292,9 +292,13 @@ fn reverse_bits(value : Int, nbits : Int) -> Int {
 
 ///|
 /// Emit a Huffman code description in Brotli format.
-fn emit_huffman_code(bw : BitWriter, depths : FixedArray[Int], n : Int) -> Unit {
+fn emit_huffman_code(
+  bw : BitWriter,
+  depths : FixedArray[Int32],
+  n : Int32,
+) -> Unit {
   // Count distinct non-zero symbols
-  let symbols : Array[Int] = []
+  let symbols : Array[Int32] = []
   for i in 0..<n {
     if depths[i] > 0 {
       symbols.push(i)
@@ -311,8 +315,8 @@ fn emit_huffman_code(bw : BitWriter, depths : FixedArray[Int], n : Int) -> Unit 
 /// Emit a simple Huffman code with 1-4 symbols.
 fn emit_simple_huffman_code(
   bw : BitWriter,
-  symbols : Array[Int],
-  alphabet_size : Int,
+  symbols : Array[Int32],
+  alphabet_size : Int32,
 ) -> Unit {
   // HSKIP = 1 (simple code)
   bw.write_bits(2, 1)
@@ -330,7 +334,7 @@ fn emit_simple_huffman_code(
     max_bits = 1
   }
   // Sort symbols for canonical ordering
-  let sorted : Array[Int] = []
+  let sorted : Array[Int32] = []
   for i in 0..<symbols.length() {
     sorted.push(symbols[i])
   }
@@ -348,18 +352,18 @@ fn emit_simple_huffman_code(
 ///|
 /// RLE entry for code-length sequence.
 priv struct RleEntry {
-  sym : Int
-  extra : Int
-  nbits : Int
+  sym : Int32
+  extra : Int32
+  nbits : Int32
 }
 
 ///|
 /// Build RLE-encoded code-length sequence using repeat codes 16 and 17.
 /// Uses pre-allocated FixedArray instead of 3 dynamic Arrays.
 fn build_rle_code_lengths(
-  depths : FixedArray[Int],
-  n : Int,
-) -> (FixedArray[RleEntry], Int) {
+  depths : FixedArray[Int32],
+  n : Int32,
+) -> (FixedArray[RleEntry], Int32) {
   // Max output: each symbol produces at most 2 entries (chain-break + RLE)
   let max_entries = n * 2
   let entries : FixedArray[RleEntry] = FixedArray::make(max_entries, {
@@ -379,7 +383,7 @@ fn build_rle_code_lengths(
       let mut first_rle = true
       while run >= 3 {
         if !first_rle {
-          entries[len] = { sym: 0, extra: 0, nbits: 0 }
+          entries[len] = { sym: 0, extra: 0, nbits: 0, }
           len += 1
           run -= 1
           i += 1
@@ -388,20 +392,20 @@ fn build_rle_code_lengths(
           }
         }
         let repeat = if run > 10 { 10 } else { run }
-        entries[len] = { sym: 17, extra: repeat - 3, nbits: 3 }
+        entries[len] = { sym: 17, extra: repeat - 3, nbits: 3, }
         len += 1
         run -= repeat
         i += repeat
         first_rle = false
       }
       while run > 0 {
-        entries[len] = { sym: 0, extra: 0, nbits: 0 }
+        entries[len] = { sym: 0, extra: 0, nbits: 0, }
         len += 1
         run -= 1
         i += 1
       }
     } else {
-      entries[len] = { sym: d, extra: 0, nbits: 0 }
+      entries[len] = { sym: d, extra: 0, nbits: 0, }
       len += 1
       i += 1
       let mut run = 0
@@ -411,7 +415,7 @@ fn build_rle_code_lengths(
       let mut first_rle = true
       while run >= 3 {
         if !first_rle {
-          entries[len] = { sym: d, extra: 0, nbits: 0 }
+          entries[len] = { sym: d, extra: 0, nbits: 0, }
           len += 1
           run -= 1
           i += 1
@@ -420,14 +424,14 @@ fn build_rle_code_lengths(
           }
         }
         let repeat = if run > 6 { 6 } else { run }
-        entries[len] = { sym: 16, extra: repeat - 3, nbits: 2 }
+        entries[len] = { sym: 16, extra: repeat - 3, nbits: 2, }
         len += 1
         run -= repeat
         i += repeat
         first_rle = false
       }
       while run > 0 {
-        entries[len] = { sym: d, extra: 0, nbits: 0 }
+        entries[len] = { sym: d, extra: 0, nbits: 0, }
         len += 1
         run -= 1
         i += 1
@@ -441,13 +445,13 @@ fn build_rle_code_lengths(
 /// Emit a complex Huffman code with code-length codes.
 fn emit_complex_huffman_code(
   bw : BitWriter,
-  depths : FixedArray[Int],
-  n : Int,
+  depths : FixedArray[Int32],
+  n : Int32,
 ) -> Unit {
   // Build RLE-encoded code-length sequence
   let (rle_entries, rle_len) = build_rle_code_lengths(depths, n)
   // Build code-length frequencies from the RLE sequence
-  let cl_freq : FixedArray[Int] = FixedArray::make(code_length_codes, 0)
+  let cl_freq : FixedArray[Int32] = FixedArray::make(code_length_codes, 0)
   for i in 0..<rle_len {
     let s = rle_entries[i].sym
     if s < code_length_codes {
@@ -455,7 +459,7 @@ fn emit_complex_huffman_code(
     }
   }
   // Build code-length code lengths
-  let cl_depths : FixedArray[Int] = FixedArray::make(code_length_codes, 0)
+  let cl_depths : FixedArray[Int32] = FixedArray::make(code_length_codes, 0)
   let num_cl = count_nonzero(cl_freq, code_length_codes)
   if num_cl <= 1 {
     for i in 0..<code_length_codes {
@@ -537,7 +541,7 @@ fn emit_complex_huffman_code(
 ///   2 → 011 (3 bits)
 ///   1 → 0111 (4 bits)
 ///   5 → 1111 (4 bits)
-fn emit_code_length_code_length(bw : BitWriter, value : Int) -> Unit {
+fn emit_code_length_code_length(bw : BitWriter, value : Int32) -> Unit {
   match value {
     0 => bw.write_bits(2, 0) // 00
     4 => bw.write_bits(2, 1) // 01

@@ -1,8 +1,8 @@
 ///|
-let max_length : Int = 15
+let max_length : Int32 = 15
 
 ///|
-fn get_next_key(key : Int, len : Int) -> Int {
+fn get_next_key(key : Int32, len : Int32) -> Int32 {
   let mut step = 1 << (len - 1)
   while (key & step) != 0 {
     step = step >> 1
@@ -13,9 +13,9 @@ fn get_next_key(key : Int, len : Int) -> Int {
 ///|
 fn replicate_value(
   table : FixedArray[HuffmanCode],
-  i : Int,
-  step : Int,
-  end : Int,
+  i : Int32,
+  step : Int32,
+  end : Int32,
   code : HuffmanCode,
 ) -> Unit {
   let mut e = end
@@ -27,10 +27,10 @@ fn replicate_value(
 
 ///|
 fn next_table_bit_size(
-  count : FixedArray[Int],
-  len : Int,
-  root_bits : Int,
-) -> Int {
+  count : FixedArray[Int32],
+  len : Int32,
+  root_bits : Int32,
+) -> Int32 {
   let mut left = 1 << (len - root_bits)
   let mut l = len
   while l < max_length {
@@ -47,18 +47,18 @@ fn next_table_bit_size(
 ///|
 fn brotli_build_huffman_table(
   root_table : FixedArray[HuffmanCode],
-  table : Int,
-  root_bits : Int,
-  code_lengths : FixedArray[Int],
-  code_lengths_size : Int,
-) -> Int {
+  table : Int32,
+  root_bits : Int32,
+  code_lengths : FixedArray[Int32],
+  code_lengths_size : Int32,
+) -> Int32 {
   let start_table = table
   let mut table = table
   let mut key = 0
   let mut symbol = 0
-  let count : FixedArray[Int] = FixedArray::make(max_length + 1, 0)
-  let offset : FixedArray[Int] = FixedArray::make(max_length + 1, 0)
-  let sorted : FixedArray[Int] = FixedArray::make(code_lengths_size, 0)
+  let count : FixedArray[Int32] = FixedArray::make(max_length + 1, 0)
+  let offset : FixedArray[Int32] = FixedArray::make(max_length + 1, 0)
+  let sorted : FixedArray[Int32] = FixedArray::make(code_lengths_size, 0)
   for s in 0..<code_lengths_size {
     count[code_lengths[s]] += 1
   }
@@ -77,7 +77,7 @@ fn brotli_build_huffman_table(
   let mut total_size = table_size
   if offset[max_length] == 1 {
     for k in 0..<total_size {
-      root_table[table + k] = { bits: 0, value: sorted[0] & 0xffff }
+      root_table[table + k] = { bits: 0, value: sorted[0] & 0xffff, }
     }
     return total_size
   }

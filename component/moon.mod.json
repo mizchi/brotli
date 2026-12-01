@@ -1,7 +1,0 @@
-{
-  "name": "mizchi/brotli-component",
-  "version": "0.1.0",
-  "deps": {
-    "mizchi/brotli": { "path": ".." }
-  }
-}

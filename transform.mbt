@@ -1,52 +1,52 @@
 ///|
-let kIdentity : Int = 0
+let kIdentity : Int32 = 0
 
 ///|
-let kOmitLast1 : Int = 1
+let kOmitLast1 : Int32 = 1
 
 ///|
-let kOmitLast2 : Int = 2
+let kOmitLast2 : Int32 = 2
 
 ///|
-let kOmitLast3 : Int = 3
+let kOmitLast3 : Int32 = 3
 
 ///|
-let kOmitLast4 : Int = 4
+let kOmitLast4 : Int32 = 4
 
 ///|
-let kOmitLast5 : Int = 5
+let kOmitLast5 : Int32 = 5
 
 ///|
-let kOmitLast6 : Int = 6
+let kOmitLast6 : Int32 = 6
 
 ///|
-let kOmitLast7 : Int = 7
+let kOmitLast7 : Int32 = 7
 
 ///|
-let kOmitLast8 : Int = 8
+let kOmitLast8 : Int32 = 8
 
 ///|
-let kOmitLast9 : Int = 9
+let kOmitLast9 : Int32 = 9
 
 ///|
-let kUppercaseFirst : Int = 10
+let kUppercaseFirst : Int32 = 10
 
 ///|
-let kUppercaseAll : Int = 11
+let kUppercaseAll : Int32 = 11
 
 ///|
-let kOmitFirst1 : Int = 12
+let kOmitFirst1 : Int32 = 12
 
 ///|
 priv struct TransformRule {
   prefix : Bytes
-  transform : Int
+  transform : Int32
   suffix : Bytes
 }
 
 ///|
 fn str_to_bytes(s : String) -> Bytes {
-  let buf = Array::new(capacity=s.length())
+  let buf = Array(capacity=s.length())
   for c in s {
     buf.push(c.to_int().to_byte())
   }
@@ -56,10 +56,10 @@ fn str_to_bytes(s : String) -> Bytes {
 ///|
 fn make_transform(
   prefix : String,
-  transform : Int,
+  transform : Int32,
   suffix : String,
 ) -> TransformRule {
-  { prefix: str_to_bytes(prefix), transform, suffix: str_to_bytes(suffix) }
+  { prefix: str_to_bytes(prefix), transform, suffix: str_to_bytes(suffix), }
 }
 
 ///|
@@ -211,10 +211,10 @@ let kTransforms : Array[TransformRule] = {
 }
 
 ///|
-let kNumTransforms : Int = 121
+let kNumTransforms : Int32 = 121
 
 ///|
-fn to_upper_case(p : FixedArray[Int], i : Int) -> Int {
+fn to_upper_case(p : FixedArray[Int32], i : Int32) -> Int32 {
   if p[i] < 0xc0 {
     if p[i] >= 97 && p[i] <= 122 {
       p[i] = p[i] ^ 32
@@ -231,12 +231,12 @@ fn to_upper_case(p : FixedArray[Int], i : Int) -> Int {
 
 ///|
 fn transform_dictionary_word(
-  dst : FixedArray[Int],
-  idx : Int,
-  word : Int,
-  len : Int,
-  transform : Int,
-) -> Int {
+  dst : FixedArray[Int32],
+  idx : Int32,
+  word : Int32,
+  len : Int32,
+  transform : Int32,
+) -> Int32 {
   let prefix = kTransforms[transform].prefix
   let suffix = kTransforms[transform].suffix
   let t = kTransforms[transform].transform

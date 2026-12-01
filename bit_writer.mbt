@@ -1,14 +1,14 @@
 ///|
 priv struct BitWriter {
   mut buf : FixedArray[Byte]
-  mut size : Int
-  mut pos : Int
-  mut bits : Int
-  mut nbits : Int
+  mut size : Int32
+  mut pos : Int32
+  mut bits : Int32
+  mut nbits : Int32
 }
 
 ///|
-fn BitWriter::new(capacity : Int) -> BitWriter {
+fn BitWriter::new(capacity : Int32) -> BitWriter {
   {
     buf: FixedArray::make(capacity, b'\x00'),
     size: capacity,
@@ -19,7 +19,7 @@ fn BitWriter::new(capacity : Int) -> BitWriter {
 }
 
 ///|
-fn BitWriter::ensure_capacity(self : BitWriter, needed : Int) -> Unit {
+fn BitWriter::ensure_capacity(self : BitWriter, needed : Int32) -> Unit {
   if self.pos + needed >= self.size {
     let new_size = (self.pos + needed) * 2
     let new_buf : FixedArray[Byte] = FixedArray::make(new_size, b'\x00')
@@ -32,7 +32,11 @@ fn BitWriter::ensure_capacity(self : BitWriter, needed : Int) -> Unit {
 }
 
 ///|
-fn BitWriter::write_bits(self : BitWriter, nbits : Int, value : Int) -> Unit {
+fn BitWriter::write_bits(
+  self : BitWriter,
+  nbits : Int32,
+  value : Int32,
+) -> Unit {
   self.bits = self.bits | (value << self.nbits)
   self.nbits += nbits
   if self.nbits >= 8 {
@@ -49,7 +53,7 @@ fn BitWriter::write_bits(self : BitWriter, nbits : Int, value : Int) -> Unit {
 }
 
 ///|
-fn BitWriter::write_byte(self : BitWriter, b : Int) -> Unit {
+fn BitWriter::write_byte(self : BitWriter, b : Int32) -> Unit {
   self.write_bits(8, b & 0xff)
 }
 

@@ -1,23 +1,23 @@
 ///|
-let brotli_read_size : Int = 4096
+let brotli_read_size : Int32 = 4096
 
 ///|
-let brotli_ibuf_size : Int = 2 * 4096 + 32
+let brotli_ibuf_size : Int32 = 2 * 4096 + 32
 
 ///|
-let brotli_ibuf_mask : Int = 2 * 4096 - 1
+let brotli_ibuf_mask : Int32 = 2 * 4096 - 1
 
 ///|
 priv struct BitReader {
-  buf : FixedArray[Int]
+  buf : FixedArray[Int32]
   data : Bytes
-  data_len : Int
-  mut data_pos : Int
-  mut buf_ptr : Int
-  mut val : Int
-  mut pos : Int
-  mut bit_pos : Int
-  mut bit_end_pos : Int
+  data_len : Int32
+  mut data_pos : Int32
+  mut buf_ptr : Int32
+  mut val : Int32
+  mut pos : Int32
+  mut bit_pos : Int32
+  mut bit_end_pos : Int32
   mut eos : Bool
 }
 
@@ -44,7 +44,7 @@ fn BitReader::new(data : Bytes) -> BitReader raise BrotliError {
 }
 
 ///|
-fn BitReader::read_input(self : BitReader, dst : Int, count : Int) -> Int {
+fn BitReader::read_input(self : BitReader, dst : Int32, count : Int32) -> Int32 {
   let available = self.data_len - self.data_pos
   let to_read = if count > available { available } else { count }
   for i in 0..<to_read {
@@ -96,7 +96,7 @@ fn BitReader::fill_bit_window(self : BitReader) -> Unit {
 }
 
 ///|
-fn BitReader::read_bits(self : BitReader, n_bits : Int) -> Int {
+fn BitReader::read_bits(self : BitReader, n_bits : Int32) -> Int32 {
   if 32 - self.bit_pos < n_bits {
     self.fill_bit_window()
   }

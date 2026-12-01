@@ -1,7 +1,7 @@
 name = "mizchi/brotli-component"
 
-version = "0.1.0"
+version = "0.1.1"
 
 import {
-  "mizchi/brotli@0.2.1",
+  "mizchi/brotli@0.2.3",
 }

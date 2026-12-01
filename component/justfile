@@ -1,5 +1,7 @@
 # Component build commands
 
+core_wasm := "_build/wasm/release/build/mizchi/brotli-component/impl/impl.wasm"
+
 # Build and componentize
 default: build componentize
 
@@ -13,16 +15,17 @@ build:
 
 # Create WebAssembly Component
 componentize:
-    moon-component componentize _build/wasm/release/build/impl/impl.wasm \
-      --wit-dir wit -o brotli.component.wasm
+    wasm-tools component embed wit {{core_wasm}} -o _build/brotli-embedded.wasm
+    wasm-tools component new _build/brotli-embedded.wasm -o brotli.component.wasm
 
 # Verify component
 verify:
+    wasm-tools validate brotli.component.wasm
     wasm-tools component wit brotli.component.wasm
 
-# Regenerate bindings from WIT
+# Generate reference bindings separately from the component adapters.
 generate:
-    moon-component generate wit/world.wit -o . -p mizchi/brotli-component --wkg --no-impl
+    wit-bindgen moonbit --out-dir _build/wit-bindings wit
 
 # Clean build artifacts
 clean:

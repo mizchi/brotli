@@ -1,5 +1,5 @@
 ///|
-let brotli_dictionary_size : Int = 122784
+let brotli_dictionary_size : Int32 = 122784
 
 ///|
 let dict_chunk_0 : FixedArray[Byte] = [

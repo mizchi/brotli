@@ -337,7 +337,7 @@ test "interop: encoder q0 Hello World pinned (verified by Node.js zlib)" {
   }
   let data = Bytes::from_array(text)
   let compressed = brotli_compress_with_quality(data, 0)
-  let arr : Array[Int] = []
+  let arr : Array[Int32] = []
   for i in 0..<compressed.length() {
     arr.push(compressed[i].to_int())
   }
@@ -377,7 +377,7 @@ test "interop: encoder q0 fox pinned (verified by Node.js zlib)" {
   }
   let data = Bytes::from_array(text)
   let compressed = brotli_compress_with_quality(data, 0)
-  let arr : Array[Int] = []
+  let arr : Array[Int32] = []
   for i in 0..<compressed.length() {
     arr.push(compressed[i].to_int())
   }
@@ -449,7 +449,7 @@ test "interop: encoder q1 repeated fox pinned (verified by Node.js zlib)" {
   }
   let data = Bytes::from_array(text)
   let compressed = brotli_compress_with_quality(data, 1)
-  let arr : Array[Int] = []
+  let arr : Array[Int32] = []
   for i in 0..<compressed.length() {
     arr.push(compressed[i].to_int())
   }

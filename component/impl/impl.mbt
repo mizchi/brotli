@@ -4,7 +4,7 @@ pub fn decompress(data : Array[Byte]) -> Result[Array[Byte], String] {
   let bytes = Bytes::from_array(data)
   try {
     let result = @brotli.brotli_decompress(bytes)
-    let arr : Array[Byte] = Array::new(capacity=result.length())
+    let arr : Array[Byte] = Array(capacity=result.length())
     for i = 0; i < result.length(); i = i + 1 {
       arr.push(result[i])
     }
@@ -19,7 +19,7 @@ pub fn decompress(data : Array[Byte]) -> Result[Array[Byte], String] {
 pub fn compress(data : Array[Byte]) -> Array[Byte] {
   let bytes = Bytes::from_array(data)
   let result = @brotli.brotli_compress(bytes)
-  let arr : Array[Byte] = Array::new(capacity=result.length())
+  let arr : Array[Byte] = Array(capacity=result.length())
   for i = 0; i < result.length(); i = i + 1 {
     arr.push(result[i])
   }
@@ -28,13 +28,16 @@ pub fn compress(data : Array[Byte]) -> Array[Byte] {
 
 ///|
 /// Export: compress-with-quality
-pub fn compress_with_quality(data : Array[Byte], quality : UInt) -> Array[Byte] {
+pub fn compress_with_quality(
+  data : Array[Byte],
+  quality : UInt32,
+) -> Array[Byte] {
   let bytes = Bytes::from_array(data)
   let result = @brotli.brotli_compress_with_quality(
     bytes,
     quality.reinterpret_as_int(),
   )
-  let arr : Array[Byte] = Array::new(capacity=result.length())
+  let arr : Array[Byte] = Array(capacity=result.length())
   for i = 0; i < result.length(); i = i + 1 {
     arr.push(result[i])
   }

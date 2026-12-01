@@ -26,3 +26,31 @@ jobs:
         run: moon check --deny-warn --target ${{ matrix.target }}
       - name: Moon test
         run: moon test --target ${{ matrix.target }}
+
+  component:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: component
+    steps:
+      - uses: actions/checkout@v4
+      - uses: extractions/setup-just@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: bytecodealliance/actions/wasm-tools/setup@9152e710e9f7182e4c29ad218e4f335a7b203613 # v1
+        with:
+          version: "1.238.1"
+      - name: Install MoonBit CLI
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+      - name: Build and validate the Brotli component
+        run: |
+          moon check --deny-warn --target wasm
+          just
+          just verify
+      - name: Exercise the component through a Node host
+        run: |
+          npm exec --yes --package=@bytecodealliance/jco@1.15.4 -- jco transpile brotli.component.wasm --name brotli -o _build/smoke
+          node smoke.mjs

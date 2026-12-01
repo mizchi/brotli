@@ -2,19 +2,25 @@
 package "mizchi/brotli-component/impl"
 
 // Values
-pub fn cabi_realloc(Int, Int, Int, Int) -> Int
+pub fn cabi_realloc(Int32, Int32, Int32, Int32) -> Int32
 
 pub fn compress(Array[Byte]) -> Array[Byte]
 
-pub fn compress_with_quality(Array[Byte], UInt) -> Array[Byte]
+pub fn compress_with_quality(Array[Byte], UInt32) -> Array[Byte]
 
 pub fn decompress(Array[Byte]) -> Result[Array[Byte], String]
 
-pub fn wasmExportCompress(Int, Int) -> Int
+pub fn wasmExportCompress(Int32, Int32) -> Int32
 
-pub fn wasmExportCompressWithQuality(Int, Int, Int) -> Int
+pub fn wasmExportCompressPostReturn(Int32) -> Unit
 
-pub fn wasmExportDecompress(Int, Int) -> Int
+pub fn wasmExportCompressWithQuality(Int32, Int32, Int32) -> Int32
+
+pub fn wasmExportCompressWithQualityPostReturn(Int32) -> Unit
+
+pub fn wasmExportDecompress(Int32, Int32) -> Int32
+
+pub fn wasmExportDecompressPostReturn(Int32) -> Unit
 
 // Errors
 
@@ -23,4 +29,3 @@ pub fn wasmExportDecompress(Int, Int) -> Int
 // Type aliases
 
 // Traits
-

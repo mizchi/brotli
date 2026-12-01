@@ -1,7 +1,7 @@
 ///|
 /// Encode window bits into the Brotli stream header.
 /// Inverse of decode_window_bits in decode.mbt.
-fn encode_window_bits(bw : BitWriter, wbits : Int) -> Unit {
+fn encode_window_bits(bw : BitWriter, wbits : Int32) -> Unit {
   if wbits == 16 {
     bw.write_bits(1, 0)
   } else if wbits >= 17 && wbits <= 24 {
@@ -24,7 +24,7 @@ fn encode_window_bits(bw : BitWriter, wbits : Int) -> Unit {
 /// Inverse of decode_meta_block_length in decode.mbt.
 fn encode_meta_block_length(
   bw : BitWriter,
-  length : Int,
+  length : Int32,
   is_last : Bool,
 ) -> Unit {
   // ISLAST
@@ -66,8 +66,8 @@ fn encode_meta_block_length(
 fn encode_uncompressed_meta_block(
   bw : BitWriter,
   data : Bytes,
-  offset : Int,
-  length : Int,
+  offset : Int32,
+  length : Int32,
   is_last : Bool,
 ) -> Unit {
   encode_meta_block_length(bw, length, is_last)
@@ -95,7 +95,7 @@ pub fn brotli_compress(data : Bytes) -> Bytes {
 /// Compress with specified quality level.
 /// quality 0: uncompressed meta-blocks only
 /// quality 1: simple LZ77 + simple prefix codes
-pub fn brotli_compress_with_quality(data : Bytes, quality : Int) -> Bytes {
+pub fn brotli_compress_with_quality(data : Bytes, quality : Int32) -> Bytes {
   let bw = BitWriter::new(data.length() + 1024)
   let wbits = compute_window_bits(data.length())
   encode_window_bits(bw, wbits)
@@ -109,7 +109,7 @@ pub fn brotli_compress_with_quality(data : Bytes, quality : Int) -> Bytes {
 
 ///|
 /// Compute appropriate window bits for data size.
-fn compute_window_bits(data_len : Int) -> Int {
+fn compute_window_bits(data_len : Int32) -> Int32 {
   if data_len == 0 {
     return 16
   }
@@ -151,7 +151,7 @@ fn encode_store_only(bw : BitWriter, data : Bytes) -> Unit {
 ///|
 /// Compressed encoding with LZ77 matching and simple prefix codes.
 /// Falls back to uncompressed if data requires complex Huffman codes.
-fn encode_compressed(bw : BitWriter, data : Bytes, wbits : Int) -> Unit {
+fn encode_compressed(bw : BitWriter, data : Bytes, wbits : Int32) -> Unit {
   let window_size = 1 << wbits
   let max_backward = window_size - 16
   let commands = find_backward_references(data, max_backward)
@@ -172,35 +172,38 @@ fn encode_compressed(bw : BitWriter, data : Bytes, wbits : Int) -> Unit {
 
 ///|
 priv struct Command {
-  insert_pos : Int
-  insert_len : Int
-  copy_len : Int
-  distance : Int
+  insert_pos : Int32
+  insert_len : Int32
+  copy_len : Int32
+  distance : Int32
 }
 
 ///|
 /// Cached encoding results for a command to avoid double computation.
 priv struct EncodedCommand {
-  cmd_code : Int
-  insert_code : Int
-  copy_code : Int
-  dist_code : Int
-  dist_extra : Int
-  dist_nbits : Int
+  cmd_code : Int32
+  insert_code : Int32
+  copy_code : Int32
+  dist_code : Int32
+  dist_extra : Int32
+  dist_nbits : Int32
 }
 
 ///|
 /// Simple hash-chain LZ77 match finder.
-fn find_backward_references(data : Bytes, max_backward : Int) -> Array[Command] {
+fn find_backward_references(
+  data : Bytes,
+  max_backward : Int32,
+) -> Array[Command] {
   let commands : Array[Command] = []
   let len = data.length()
   if len < 4 {
-    commands.push({ insert_pos: 0, insert_len: len, copy_len: 0, distance: 0 })
+    commands.push({ insert_pos: 0, insert_len: len, copy_len: 0, distance: 0, })
     return commands
   }
   let hash_bits = 15
   let hash_size = 1 << hash_bits
-  let hash_table : FixedArray[Int] = FixedArray::make(hash_size, -1)
+  let hash_table : FixedArray[Int32] = FixedArray::make(hash_size, -1)
   let mut pos = 0
   let mut insert_start = 0
   while pos + 3 < len {
@@ -252,7 +255,7 @@ fn find_backward_references(data : Bytes, max_backward : Int) -> Array[Command] 
 }
 
 ///|
-fn hash4(data : Bytes, pos : Int) -> Int {
+fn hash4(data : Bytes, pos : Int32) -> Int32 {
   let b0 = data[pos].to_int()
   let b1 = data[pos + 1].to_int()
   let b2 = data[pos + 2].to_int()
@@ -298,9 +301,9 @@ fn emit_compressed_meta_block(
   bw.write_bits(1, 0)
   // --- Huffman codes ---
   // Build frequency tables
-  let literal_freq : FixedArray[Int] = FixedArray::make(256, 0)
-  let cmd_freq : FixedArray[Int] = FixedArray::make(704, 0)
-  let dist_freq : FixedArray[Int] = FixedArray::make(16 + 48, 0) // num_distance_short_codes + 48
+  let literal_freq : FixedArray[Int32] = FixedArray::make(256, 0)
+  let cmd_freq : FixedArray[Int32] = FixedArray::make(704, 0)
+  let dist_freq : FixedArray[Int32] = FixedArray::make(16 + 48, 0) // num_distance_short_codes + 48
   // Precompute and cache all command encodings to avoid double computation
   let encoded : FixedArray[EncodedCommand] = FixedArray::make(
     commands.length(),
@@ -400,7 +403,7 @@ fn emit_compressed_meta_block(
 }
 
 ///|
-fn count_nonzero(depths : FixedArray[Int], n : Int) -> Int {
+fn count_nonzero(depths : FixedArray[Int32], n : Int32) -> Int32 {
   let mut count = 0
   for i in 0..<n {
     if depths[i] > 0 {
@@ -411,7 +414,7 @@ fn count_nonzero(depths : FixedArray[Int], n : Int) -> Int {
 }
 
 ///|
-fn ensure_nonzero_freq(freq : FixedArray[Int], n : Int) -> Unit {
+fn ensure_nonzero_freq(freq : FixedArray[Int32], n : Int32) -> Unit {
   let mut has_nonzero = false
   for i in 0..<n {
     if freq[i] > 0 {
@@ -427,10 +430,10 @@ fn ensure_nonzero_freq(freq : FixedArray[Int], n : Int) -> Unit {
 ///|
 fn emit_symbol(
   bw : BitWriter,
-  codes : FixedArray[Int],
-  depths : FixedArray[Int],
-  symbol : Int,
-  num_symbols : Int,
+  codes : FixedArray[Int32],
+  depths : FixedArray[Int32],
+  symbol : Int32,
+  num_symbols : Int32,
 ) -> Unit {
   if num_symbols <= 1 {
     return
@@ -440,7 +443,10 @@ fn emit_symbol(
 
 ///|
 /// Get insert and copy prefix code indices from lengths.
-fn get_insert_copy_codes(insert_len : Int, copy_len : Int) -> (Int, Int) {
+fn get_insert_copy_codes(
+  insert_len : Int32,
+  copy_len : Int32,
+) -> (Int32, Int32) {
   let insert_code = find_prefix_code(kInsertLengthPrefixCode, insert_len, 24)
   let copy_code = find_prefix_code(kCopyLengthPrefixCode, copy_len, 24)
   (insert_code, copy_code)
@@ -449,9 +455,9 @@ fn get_insert_copy_codes(insert_len : Int, copy_len : Int) -> (Int, Int) {
 ///|
 fn find_prefix_code(
   table : FixedArray[PrefixCodeRange],
-  value : Int,
-  max_code : Int,
-) -> Int {
+  value : Int32,
+  max_code : Int32,
+) -> Int32 {
   // Binary search: find largest i where table[i].offset <= value
   for lo = 0, hi = max_code - 1; lo < hi; {
     let mid = (lo + hi + 1) >> 1
@@ -468,10 +474,10 @@ fn find_prefix_code(
 ///|
 /// Combine insert and copy codes into a single command code (0-703).
 fn combine_insert_copy_code(
-  insert_code : Int,
-  copy_code : Int,
+  insert_code : Int32,
+  copy_code : Int32,
   has_distance : Bool,
-) -> Int {
+) -> Int32 {
   let insert_high = insert_code >> 3
   let insert_low = insert_code & 7
   let copy_high = copy_code >> 3
@@ -484,8 +490,8 @@ fn combine_insert_copy_code(
 ///|
 fn emit_insert_extra(
   bw : BitWriter,
-  insert_len : Int,
-  insert_code : Int,
+  insert_len : Int32,
+  insert_code : Int32,
 ) -> Unit {
   let nbits = kInsertLengthPrefixCode[insert_code].nbits
   if nbits > 0 {
@@ -495,7 +501,7 @@ fn emit_insert_extra(
 }
 
 ///|
-fn emit_copy_extra(bw : BitWriter, copy_len : Int, copy_code : Int) -> Unit {
+fn emit_copy_extra(bw : BitWriter, copy_len : Int32, copy_code : Int32) -> Unit {
   let nbits = kCopyLengthPrefixCode[copy_code].nbits
   if nbits > 0 {
     let extra = copy_len - kCopyLengthPrefixCode[copy_code].offset
@@ -506,7 +512,7 @@ fn emit_copy_extra(bw : BitWriter, copy_len : Int, copy_code : Int) -> Unit {
 ///|
 /// Encode distance as a distance code with NPOSTFIX=0, NDIRECT=0.
 /// Returns (code, extra_bits, num_extra_bits).
-fn encode_distance(distance : Int) -> (Int, Int, Int) {
+fn encode_distance(distance : Int32) -> (Int32, Int32, Int32) {
   if distance <= 0 {
     return (0, 0, 0)
   }
@@ -545,9 +551,9 @@ fn encode_distance(distance : Int) -> (Int, Int, Int) {
 ///|
 fn emit_distance_extra(
   bw : BitWriter,
-  dist_code : Int,
-  extra : Int,
-  nbits : Int,
+  dist_code : Int32,
+  extra : Int32,
+  nbits : Int32,
 ) -> Unit {
   if nbits > 0 && dist_code >= num_distance_short_codes {
     bw.write_bits(nbits, extra)

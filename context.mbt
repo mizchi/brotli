@@ -1,5 +1,5 @@
 ///|
-let context_lookup : FixedArray[Int] = [
+let context_lookup : FixedArray[Int32] = [
   // CONTEXT_UTF8, last byte - ASCII range
   0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
   0, 0, 0, 0, 0, 8, 12, 16, 12, 12, 20, 12, 16, 24, 28, 12, 12, 32, 12, 36, 12, 44,
@@ -95,7 +95,7 @@ let context_lookup : FixedArray[Int] = [
 ]
 
 ///|
-let context_lookup_offsets : FixedArray[Int] = [
+let context_lookup_offsets : FixedArray[Int32] = [
   // CONTEXT_LSB6
   1024, 1536,
   // CONTEXT_MSB6

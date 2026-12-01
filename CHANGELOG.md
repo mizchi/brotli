@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.3
+
+- Restore library and WebAssembly component builds with MoonBit 1.0 RC1.
+- Fix component allocation and cleanup across repeated host calls.
+
 ## 0.1.0
 
 - Initial Brotli decoder implementation for MoonBit
